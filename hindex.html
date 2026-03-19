@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Control de Horarios, Castigos y Actividades V9 COMPLETO</title>
+<style>
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { 
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+  background: linear-gradient(135deg, #0a0e27 0%, #1a1a3e 100%);
+  color:#eee; 
+  margin:0; 
+  padding:20px; 
+  text-align:center; 
+  min-height: 100vh;
+}
+
+h1 { 
+  font-size:3rem; 
+  margin:0.5em 0; 
+  color:#2ecc40; 
+  text-shadow: 0 0 10px rgba(46,204,64,0.5);
+}
+
+.header-info {
+  background: rgba(30,30,60,0.8);
+  padding: 20px;
+  border-radius: 12px;
+  margin: 20px 0;
+  border-left: 4px solid #9b59b6;
+}
+
+.header-info h2 {
+  color: #9b59b6;
+  margin-top: 0;
+}
+
+.hora-actual {
+  font-size: 1.8rem;
+  color: #2ecc40;
+  font-weight: bold;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 2px;
+}
+
+.container { 
+  display:flex; 
+  gap:30px; 
+  justify-content:center; 
+  flex-wrap:wrap; 
+  max-width:1600px; 
+  margin:0 auto; 
+}
+
+.persona { 
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  padding:30px; 
+  border-radius:15px; 
+  width:520px; 
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(155,89,182,0.3);
+  border: 2px solid rgba(155,89,182,0.3);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.persona:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.7), 0 0 30px rgba(155,89,182,0.5);
+}
+
+.name { 
+  font-size:2.5rem; 
+  color:#63c7ff; 
+  margin-bottom:15px;
+  text-shadow: 0 0 10px rgba(99,199,255,0.5);
+}
+
+.dia-semana { 
+  font-size:1.3rem; 
+  font-weight:bold; 
+  padding:15px; 
+  border-radius:10px; 
+  margin:15px 0;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+.dia-laboral { 
+  background: linear-gradient(135deg, #1a3a1a 0%, #0d5f0d 100%);
+  color:#2ecc40;
+  border: 2px solid #2ecc40;
+}
+
+.fin-semana { 
+  background: linear-gradient(135deg, #3a2a1a 0%, #5f3a0d 100%);
+  color:#f39c12;
+  border: 2px solid #f39c12;
+}
+
+.horario-info { 
+  background: rgba(26,26,60,0.8);
+  padding:20px; 
+  border-radius:12px; 
+  margin:20px 0; 
+  font-size:1.1rem;
+  border-left: 4px solid #2ecc40;
+}
+
+.horario-llegada { 
+  color:#2ecc40; 
+  font-weight:bold; 
+  font-size:1.2rem;
+}
+
+.estado-presente {
+  padding: 15px;
+  border-radius: 10px;
+  margin: 15px 0;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border: 2px solid #2ecc40;
+  background: rgba(46,204,64,0.1);
+}
+
+.estado-esperando {
+  padding: 15px;
+  border-radius: 10px;
+  margin: 15px 0;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border: 2px solid #f39c12;
+  background: rgba(243,156,18,0.1);
+}
+
+.actividades-hoy { 
+  background: rgba(26,58,26,0.5);
+  padding:20px; 
+  border-radius:12px; 
+  margin:20px 0; 
+  min-height:150px;
+  border: 2px dashed #2ecc40;
+}
+
+.sin-actividades { 
+  padding:30px; 
+  color:#999; 
+  font-size:1.1rem;
+  font-style: italic;
+}
+
+.actividad { 
+  background: rgba(50,50,80,0.6);
+  padding:15px; 
+  margin:12px 0; 
+  border-radius:10px; 
+  border-left:5px solid #9b59b6;
+  text-align:left;
+  transition: all 0.3s;
+}
+
+.actividad:hover {
+  background: rgba(60,60,100,0.8);
+  transform: translateX(5px);
+}
+
+.actividad-titulo { 
+  font-weight:bold; 
+  color:#9b59b6;
+  font-size: 1.05rem;
+}
+
+.actividad-tiempo { 
+  color:#f39c12; 
+  font-size:0.95rem;
+  margin-top: 5px;
+}
+
+.actividad-respuesta { 
+  margin-top:10px; 
+  display:flex; 
+  gap:8px; 
+  flex-wrap:wrap; 
+}
+
+.btn-si, .btn-no, .btn-comiendo { 
+  padding:10px 16px; 
+  border:none; 
+  border-radius:8px; 
+  cursor:pointer; 
+  font-weight:bold; 
+  font-size:0.95rem;
+  transition: all 0.3s;
+  flex: 1;
+  min-width: 80px;
+}
+
+.btn-si { 
+  background: linear-gradient(135deg, #2ecc40 0%, #1faa1f 100%);
+  color:#111; 
+}
+
+.btn-no { 
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color:white; 
+}
+
+.btn-comiendo { 
+  background: linear-gradient(135deg, #f39c12 0%, #d68910 100%);
+  color:#111; 
+}
+
+.btn-si:hover, .btn-no:hover, .btn-comiendo:hover { 
+  opacity:0.9; 
+  transform:scale(1.05);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.weekly-stats { 
+  background: rgba(26,26,60,0.8);
+  padding:20px; 
+  border-radius:12px; 
+  margin:20px 0; 
+  font-size:1rem;
+  border: 2px solid #9b59b6;
+}
+
+.weekly-stats h3 {
+  color: #9b59b6;
+  margin-top: 0;
+}
+
+.stat-item {
+  padding: 10px;
+  margin: 10px 0;
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+  border-left: 4px solid #2ecc40;
+}
+
+.sin-telefono { 
+  background: linear-gradient(135deg, #8b0000 0%, #c0392b 100%);
+  color:#ff6666; 
+  padding:20px; 
+  border-radius:12px; 
+  margin:20px 0; 
+  font-size:1.15rem; 
+  font-weight:bold;
+  border: 3px solid #ff6666;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+.controls-buttons { 
+  display:flex; 
+  gap:15px; 
+  justify-content:center; 
+  flex-wrap:wrap; 
+  margin-top:40px;
+  padding: 20px;
+  background: rgba(26,26,60,0.8);
+  border-radius: 12px;
+}
+
+.btn-final, .btn-semana { 
+  background: linear-gradient(135deg, #2ecc40 0%, #1faa1f 100%);
+  color:white; 
+  padding:18px 40px; 
+  font-size:1.3rem; 
+  min-width:250px; 
+  border:none; 
+  border-radius:10px; 
+  cursor:pointer;
+  font-weight: bold;
+  transition: all 0.3s;
+  box-shadow: 0 4px 15px rgba(46,204,64,0.3);
+}
+
+.btn-semana {
+  background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+  box-shadow: 0 4px 15px rgba(155,89,182,0.3);
+}
+
+.btn-final:hover, .btn-semana:hover { 
+  opacity:0.9; 
+  transform:translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+}
+
+.btn-final:active, .btn-semana:active {
+  transform: translateY(-1px);
+}
+
+.resumen-semanal { 
+  font-size:1.2rem; 
+  background: rgba(26,58,26,0.9);
+  padding:30px; 
+  border-radius:15px; 
+  margin-top:40px;
+  display:none;
+  border: 3px solid #2ecc40;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+.resumen-semanal.active {
+  display: block;
+  animation: slideDown 0.5s ease-out;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-overlay { 
+  display:none; 
+  position:fixed; 
+  top:0; 
+  left:0; 
+  width:100%; 
+  height:100%; 
+  background:rgba(0,0,0,0.9); 
+  z-index:2000; 
+  justify-content:center; 
+  align-items:center;
+  backdrop-filter: blur(5px);
+}
+
+.modal-overlay.active { 
+  display:flex; 
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-content { 
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border:3px solid #2ecc40; 
+  border-radius:20px; 
+  padding:40px; 
+  max-width:600px; 
+  width:95%; 
+  box-shadow: 0 10px 40px rgba(46,204,64,0.5);
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(50px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-title { 
+  font-size:2.2rem; 
+  color:#2ecc40; 
+  margin-bottom:20px;
+  text-shadow: 0 0 10px rgba(46,204,64,0.5);
+}
+
+.modal-message { 
+  font-size:1.2rem; 
+  margin:20px 0; 
+  line-height:1.8;
+  color: #ddd;
+}
+
+.btn-cerrar { 
+  background: linear-gradient(135deg, #2ecc40 0%, #1faa1f 100%);
+  color:#111; 
+  padding:14px 32px; 
+  font-size:1.1rem; 
+  border:none; 
+  border-radius:10px; 
+  cursor:pointer; 
+  font-weight:bold;
+  margin-top: 20px;
+  transition: all 0.3s;
+}
+
+.btn-cerrar:hover {
+  opacity: 0.9;
+  transform: scale(1.05);
+}
+
+.historial { 
+  margin-top:30px; 
+  font-size:0.95rem; 
+  opacity:0.9; 
+  text-align:left;
+  background: rgba(0,0,0,0.3);
+  padding: 15px;
+  border-radius: 10px;
+  border-left: 4px solid #9b59b6;
+}
+
+.historial h3 { 
+  margin:0.8em 0 1em;
+  color: #9b59b6;
+}
+
+.historial ul { 
+  padding-left:25px; 
+  margin:0;
+  max-height:250px; 
+  overflow-y:auto;
+}
+
+.historial li { 
+  margin:8px 0;
+  padding: 8px;
+  background: rgba(50,50,80,0.5);
+  border-radius: 6px;
+  transition: all 0.3s;
+}
+
+.historial li:hover {
+  background: rgba(50,50,80,0.8);
+  transform: translateX(5px);
+}
+
+.resumen-item {
+  background: rgba(50,50,80,0.6);
+  padding: 20px;
+  border-radius: 12px;
+  margin: 15px 0;
+  border-left: 5px solid #9b59b6;
+  text-align: left;
+}
+
+.resumen-titulo {
+  font-size: 1.3rem;
+  color: #63c7ff;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.resumen-stat{
+  padding: 10px;
+  margin: 10px 0;
+  background: rgba(0,0,0,0.3);
+  border-radius: 6px;
+}
+
+.ganador-mensaje {
+  font-size: 1.5rem;
+  padding: 20px;
+  background: linear-gradient(135deg, #2ecc40 0%, #1faa1f 100%);
+  border-radius: 12px;
+  margin: 30px 0;
+  font-weight: bold;
+  color: #111;
+  text-shadow: 0 0 5px rgba(46,204,64,0.5);
+}
+
+.ganador-mensaje.perdedor {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: white;
+}
+
+.ganador-mensaje.empate {
+  background: linear-gradient(135deg, #f39c12 0%, #d68910 100%);
+  color: #111;
+}
+
+.scroll-top {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #2ecc40 0%, #1faa1f 100%);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: none;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(46,204,64,0.4);
+  transition: all 0.3s;
+}
+
+.scroll-top.show {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.scroll-top:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(46,204,64,0.6);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(30,30,60,0.5);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #2ecc40 0%, #9b59b6 100%);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #1faa1f 0%, #8e44ad 100%);
+}
+
+.footer {
+  margin-top: 50px;
+  padding: 20px;
+  text-align: center;
+  color: #999;
+  border-top: 2px solid rgba(155,89,182,0.3);
+}
+
+.barra-infracciones {
+  background: #333;
+  height: 30px;
+  border-radius: 8px;
+  margin: 15px 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.barra-relleno {
+  height: 100%;
+  background: #2ecc40;
+  transition: 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #000;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.castigo-box {
+  background: rgba(139, 0, 0, 0.3);
+  padding: 15px;
+  border-radius: 8px;
+  margin: 15px 0;
+  border: 2px solid #c0392b;
+  color: #ff6666;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER CON HORA ACTUAL -->
+<div class="header-info">
+  <h2>⏰ Información en Vivo</h2>
+  <div class="hora-actual" id="horaActual">00:00:00</div>
+  <div id="diaActualInfo" style="color:#2ecc40; font-size:1.2rem; margin-top:10px;">Cargando...</div>
+</div>
+
+<h1>🎯 Control de Horarios, Castigos y Actividades V9 COMPLETO 🔐</h1>
+
+<div class="container">
+  <!-- FADIEL -->
+  <div class="persona">
+    <div class="name">👤 Fadiel</div>
+    
+    <div id="diaSemana1" class="dia-semana dia-laboral">
+      📅 Cargando...
+    </div>
+    
+    <div class="horario-info">
+      <div class="horario-llegada">🚪 Llega a las: 16:30 (4:30 PM)</div>
+      <div style="margin-top:8px; font-size:0.9rem;">Actividades: 3 × 20 minutos = 60 minutos totales</div>
+      <div style="margin-top:8px; color:#f39c12; font-size:0.9rem;" id="tiempoFadiel">Tiempo restante: --</div>
+    </div>
+    
+    <div id="estadoActual1">
+      <div class="estado-esperando">⏳ Cargando...</div>
+    </div>
+    
+    <div class="actividades-hoy" id="actividadesFadiel">
+      <div class="sin-actividades">📋 Cargando actividades...</div>
+    </div>
+    
+    <div class="weekly-stats">
+      <h3>📊 Estadísticas Esta Semana</h3>
+      <div class="stat-item">
+        ⚠️ Infracciones: <span id="infracTotal1">0</span> / 30
+      </div>
+      <div class="barra-infracciones">
+        <div class="barra-relleno" id="barra1" style="width:0%;">0%</div>
+      </div>
+      <div class="stat-item" style="margin-top:15px;">
+        🎮 Tiempo de Juego: <strong id="tiempoJuego1">180 min</strong>
+      </div>
+      <div class="stat-item">
+        ✅ Actividades Completadas: <strong id="actCompletas1">0</strong> / 3
+      </div>
+    </div>
+    
+    <div id="sinTelefono1" class="sin-telefono" style="display:none;">
+      <div>📵 SIN PLAY / TELÉFONO</div>
+      <div>Restricción: <span id="diasSinJuego1">0</span> día(s)</div>
+    </div>
+    
+    <div id="castigo1" class="castigo-box" style="display:none;">
+      🚫 CASTIGO DEL DÍA: <span id="castigo1Texto">--</span>
+    </div>
+    
+    <div class="historial">
+      <h3>📜 Historial de Hoy</h3>
+      <ul id="list1"></ul>
+    </div>
+  </div>
+
+  <!-- CAMILA -->
+  <div class="persona">
+    <div class="name">👤 Camila</div>
+    
+    <div id="diaSemana2" class="dia-semana dia-laboral">
+      📅 Cargando...
+    </div>
+    
+    <div class="horario-info">
+      <div class="horario-llegada">🚪 Llega a las: 15:40 (3:40 PM)</div>
+      <div style="margin-top:8px; font-size:0.9rem;">Actividades: 3 × 20 minutos = 60 minutos totales</div>
+      <div style="margin-top:8px; color:#f39c12; font-size:0.9rem;" id="tiempoCamila">Tiempo restante: --</div>
+    </div>
+    
+    <div id="estadoActual2">
+      <div class="estado-esperando">⏳ Cargando...</div>
+    </div>
+    
+    <div class="actividades-hoy" id="actividadesCamila">
+      <div class="sin-actividades">📋 Cargando actividades...</div>
+    </div>
+    
+    <div class="weekly-stats">
+      <h3>📊 Estadísticas Esta Semana</h3>
+      <div class="stat-item">
+        ⚠️ Infracciones: <span id="infracTotal2">0</span> / 30
+      </div>
+      <div class="barra-infracciones">
+        <div class="barra-relleno" id="barra2" style="width:0%;">0%</div>
+      </div>
+      <div class="stat-item" style="margin-top:15px;">
+        🎮 Tiempo de Juego: <strong id="tiempoJuego2">180 min</strong>
+      </div>
+      <div class="stat-item">
+        ✅ Actividades Completadas: <strong id="actCompletas2">0</strong> / 3
+      </div>
+    </div>
+    
+    <div id="sinTelefono2" class="sin-telefono" style="display:none;">
+      <div>📵 SIN PLAY / TELÉFONO</div>
+      <div>Restricción: <span id="diasSinJuego2">0</span> día(s)</div>
+    </div>
+    
+    <div id="castigo2" class="castigo-box" style="display:none;">
+      🚫 CASTIGO DEL DÍA: <span id="castigo2Texto">--</span>
+    </div>
+    
+    <div class="historial">
+      <h3>📜 Historial de Hoy</h3>
+      <ul id="list2"></ul>
+    </div>
+  </div>
+</div>
+
+<div class="controls-buttons">
+  <button class="btn-final" onclick="finalizarDia()">📅 Finalizar Día</button>
+  <button class="btn-semana" onclick="finalizarSemana()">📊 Finalizar Semana</button>
+</div>
+
+<div class="resumen-semanal" id="resumenSemanal"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalAlerta">
+  <div class="modal-content">
+    <div class="modal-title" id="modalTitulo">⚠️ Alerta</div>
+    <div class="modal-message" id="modalMensaje"></div>
+    <button class="btn-cerrar" onclick="cerrarModal()">✅ Aceptar</button>
+  </div>
+</div>
+
+<!-- BOTÓN SCROLL -->
+<button class="scroll-top" id="scrollBtn" onclick="scrollToTop()">↑</button>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p>🔐 Sistema de Control de Horarios, Castigos y Actividades V9 COMPLETO © 2024</p>
+  <p style="font-size:0.85rem;">Actualización en vivo cada segundo | Fin de semana excluido | Todas las funciones originales incluidas</p>
+</div>
+
+<script>
+// ====== CONFIGURACIÓN ======
+const storageKey = 'castigos_v9_completo_final';
+const DIAS_SEMANA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const CASTIGOS = ["🧹 Barrer", "🧼 Fregar", "🧺 Trapear"];
+const PENALIZACION = 15;
+const PENALIZACION_DIAS = 1;
+const LIMITE_INFRACCIONES = 30;
+
+// ====== HORARIOS ======
+const HORARIOS = {
+  person1: {
+    name: "Fadiel",
+    llegada: { h: 16, m: 30 },
+    actividades: [
+      { id: 1, nombre: "🏠 Arreglar sus cosas", duracion: 20 },
+      { id: 2, nombre: "🚿 Bañarse", duracion: 20 },
+      { id: 3, nombre: "📚 Hacer tarea", duracion: 20 }
+    ]
+  },
+  person2: {
+    name: "Camila",
+    llegada: { h: 15, m: 40 },
+    actividades: [
+      { id: 1, nombre: "🏠 Arreglar sus cosas", duracion: 20 },
+      { id: 2, nombre: "🚿 Bañarse", duracion: 20 },
+      { id: 3, nombre: "📚 Hacer tarea", duracion: 20 }
+    ]
+  }
+};
+
+// ====== DATOS ======
+let data = {
+  person1: {
+    infracciones: 0,
+    infraccionesHoy: 0,
+    tiempoJuego: 180,
+    sinDispositivos: false,
+    diasSinJuego: 0,
+    actividades: [],
+    history: [],
+    totalCompletadas: 0,
+    castigo: ""
+  },
+  person2: {
+    infracciones: 0,
+    infraccionesHoy: 0,
+    tiempoJuego: 180,
+    sinDispositivos: false,
+    diasSinJuego: 0,
+    actividades: [],
+    history: [],
+    totalCompletadas: 0,
+    castigo: ""
+  }
+};
+
+// CARGAR/GUARDAR DATOS
+function cargarDatos() {
+  const guardado = localStorage.getItem(storageKey);
+  if (guardado) {
+    try {
+      data = JSON.parse(guardado);
+    } catch (e) {
+      console.log("Error al cargar");
+    }
+  }
+}
+
+function guardarDatos() {
+  localStorage.setItem(storageKey, JSON.stringify(data));
+}
+
+cargarDatos();
+
+// ====== FUNCIONES DE HORA Y DÍA ======
+
+function actualizarHoraGlobal() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const s = String(now.getSeconds()).padStart(2, '0');
+  document.getElementById('horaActual').textContent = `${h}:${m}:${s}`;
+  
+  const dia = DIAS_SEMANA[now.getDay()];
+  const fecha = now.toLocaleDateString('es-ES', { weekday: 'long', month: 'long', day: 'numeric' });
+  document.getElementById('diaActualInfo').textContent = `${dia.toUpperCase()} - ${fecha}`;
+}
+
+function getDia() {
+  return new Date().getDay();
+}
+
+function getHora() {
+  return new Date().getHours();
+}
+
+function getMin() {
+  return new Date().getMinutes();
+}
+
+function esFinSemana() {
+  const dia = getDia();
+  return dia === 0 || dia === 6;
+}
+
+function getLlegada(persona) {
+  return HORARIOS[persona].llegada;
+}
+
+function yaLlego(persona) {
+  if (esFinSemana()) return false;
+  const llegada = getLlegada(persona);
+  const minAhora = getHora() * 60 + getMin();
+  const minLlegada = llegada.h * 60 + llegada.m;
+  return minAhora >= minLlegada;
+}
+
+function getTiempoRestante(persona) {
+  if (esFinSemana()) return "Fin de semana - Sin actividades";
+  
+  const llegada = getLlegada(persona);
+  const minAhora = getHora() * 60 + getMin();
+  const minLlegada = llegada.h * 60 + llegada.m;
+  const minFin = minLlegada + 60;
+  
+  if (minAhora < minLlegada) {
+    const resta = minLlegada - minAhora;
+    return `Llega en ${resta} minutos`;
+  }
+  
+  if (minAhora >= minFin) {
+    return "Tiempo de actividades finalizado";
+  }
+  
+  const minRestantes = minFin - minAhora;
+  return `${minRestantes} minutos restantes`;
+}
+
+function alcanzoLimite(num) {
+  const key = 'person' + num;
+  return (data[key].infracciones) >= LIMITE_INFRACCIONES;
+}
+
+// ====== FUNCIONES DE MODAL ======
+
+function mostrarAlerta(titulo, msg) {
+  document.getElementById('modalTitulo').textContent = titulo;
+  document.getElementById('modalMensaje').textContent = msg;
+  document.getElementById('modalAlerta').classList.add('active');
+}
+
+function cerrarModal() {
+  document.getElementById('modalAlerta').classList.remove('active');
+}
+
+// ====== FUNCIONES DE ACTIVIDADES ======
+
+function registrarActividad(persona, actividadId, respuesta) {
+  if (esFinSemana()) {
+    mostrarAlerta('🎉 FIN DE SEMANA', 'No hay actividades los fines de semana');
+    return;
+  }
+  
+  const key = 'person' + persona;
+  const horario = HORARIOS[key];
+  const actividad = horario.actividades.find(a => a.id === actividadId);
+  
+  // Remover actividad anterior
+  data[key].actividades = data[key].actividades.filter(a => a.id !== actividadId);
+  
+  // Agregar nueva
+  data[key].actividades.push({
+    id: actividadId,
+    nombre: actividad.nombre,
+    respuesta: respuesta,
+    timestamp: new Date().toLocaleTimeString()
+  });
+  
+  // Procesar respuesta
+  if (respuesta === 'no') {
+    if (alcanzoLimite(persona)) {
+      mostrarAlerta('⚠️ LÍMITE ALCANZADO', `${horario.name} ya llegó a ${LIMITE_INFRACCIONES} infracciones`);
+      data[key].actividades = data[key].actividades.filter(a => a.id !== actividadId);
+      return;
+    }
+    
+    data[key].infracciones++;
+    data[key].infraccionesHoy++;
+    data[key].tiempoJuego = Math.max(0, data[key].tiempoJuego - PENALIZACION);
+    data[key].sinDispositivos = true;
+    data[key].diasSinJuego = PENALIZACION_DIAS;
+    
+    mostrarAlerta(
+      '⚠️ INFRACCIÓN',
+      `${horario.name} NO hizo: ${actividad.nombre}\n\n❌ -${PENALIZACION} min de juego\n📵 ${PENALIZACION_DIAS} día(s) SIN PLAY/TELÉFONO\n📍 Total infracciones: ${data[key].infracciones}/${LIMITE_INFRACCIONES}`
+    );
+    
+    if (alcanzoLimite(persona)) {
+      mostrarAlerta('🚨 LÍMITE ALCANZADO', `${horario.name} ALCANZÓ ${LIMITE_INFRACCIONES} infracciones!\n❌ NO JUEGA ESTA SEMANA`);
+    }
+  } else if (respuesta === 'si') {
+    data[key].totalCompletadas++;
+    mostrarAlerta('✅ EXCELENTE', `${horario.name} completó:\n${actividad.nombre}`);
+  } else if (respuesta === 'comiendo') {
+    mostrarAlerta('🍽️ ANOTADO', `${horario.name} está comiendo`);
+  }
+  
+  guardarDatos();
+  actualizarPantalla(persona);
+}
+
+function renderActividadesUI(persona) {
+  const key = 'person' + persona;
+  const horario = HORARIOS[key];
+  const contenedor = document.getElementById(persona === 1 ? 'actividadesFadiel' : 'actividadesCamila');
+  
+  if (esFinSemana()) {
+    contenedor.innerHTML = '<div class="sin-actividades">🎉 FIN DE SEMANA - Descansa</div>';
+    return;
+  }
+  
+  if (!yaLlego(key)) {
+    const hora = String(horario.llegada.h).padStart(2, '0');
+    const min = String(horario.llegada.m).padStart(2, '0');
+    contenedor.innerHTML = `<div class="sin-actividades">⏳ A las ${hora}:${min} aparecerán las actividades</div>`;
+    return;
+  }
+  
+  let html = '';
+  horario.actividades.forEach(act => {
+    const realizada = data[key].actividades.find(a => a.id === act.id);
+    const estado = realizada ? realizada.respuesta : 'pendiente';
+    
+    let colorBorde = '#9b59b6';
+    let btnHTML = '';
+    let estadoHTML = '';
+    
+    if (estado === 'si') {
+      colorBorde = '#2ecc40';
+      estadoHTML = '<div style="background:#1a3a1a; color:#2ecc40; padding:8px; border-radius:6px; font-weight:bold; margin:8px 0;">✅ COMPLETADA</div>';
+    } else if (estado === 'no') {
+      colorBorde = '#e74c3c';
+      estadoHTML = '<div style="background:#3a1a1a; color:#e74c3c; padding:8px; border-radius:6px; font-weight:bold; margin:8px 0;">❌ NO COMPLETADA</div>';
+    } else if (estado === 'comiendo') {
+      colorBorde = '#f39c12';
+      estadoHTML = '<div style="background:#3a2a1a; color:#f39c12; padding:8px; border-radius:6px; font-weight:bold; margin:8px 0;">🍽️ COMIENDO</div>';
+      btnHTML = `
+        <button class="btn-si" onclick="registrarActividad(${persona}, ${act.id}, 'si')">✅ SÍ</button>
+        <button class="btn-no" onclick="registrarActividad(${persona}, ${act.id}, 'no')">❌ NO</button>
+      `;
+    } else {
+      if (act.nombre.includes('Bañarse')) {
+        btnHTML = `
+          <button class="btn-si" onclick="registrarActividad(${persona}, ${act.id}, 'si')">✅ SÍ</button>
+          <button class="btn-no" onclick="registrarActividad(${persona}, ${act.id}, 'no')">❌ NO</button>
+          <button class="btn-comiendo" onclick="registrarActividad(${persona}, ${act.id}, 'comiendo')">🍽️ Comiendo</button>
+        `;
+      } else {
+        btnHTML = `
+          <button class="btn-si" onclick="registrarActividad(${persona}, ${act.id}, 'si')">✅ SÍ</button>
+          <button class="btn-no" onclick="registrarActividad(${persona}, ${act.id}, 'no')">❌ NO</button>
+        `;
+      }
+    }
+    
+    html += `
+      <div class="actividad" style="border-left-color:${colorBorde};">
+        <div class="actividad-titulo">${act.nombre}</div>
+        <div class="actividad-tiempo">⏱️ ${act.duracion} minutos</div>
+        ${estadoHTML}
+        <div class="actividad-respuesta">${btnHTML}</div>
+      </div>
+    `;
+  });
+  
+  contenedor.innerHTML = html;
+}
+
+function actualizarPantalla(persona) {
+  const key = 'person' + persona;
+  const horario = HORARIOS[key];
+  const dia = getDia();
+  const nombreDia = DIAS_SEMANA[dia];
+  
+  // Día
+  const diaElement = document.getElementById('diaSemana' + persona);
+  if (esFinSemana()) {
+    diaElement.className = 'dia-semana fin-semana';
+    diaElement.innerHTML = `🎉 ${nombreDia.toUpperCase()} - LIBRE`;
+  } else {
+    diaElement.className = 'dia-semana dia-laboral';
+    diaElement.innerHTML = `📅 ${nombreDia.toUpperCase()} - Actividades`;
+  }
+  
+  // Estado
+  const estadoElement = document.getElementById('estadoActual' + persona);
+  if (esFinSemana()) {
+    estadoElement.innerHTML = '<div class="estado-esperando">🎉 FIN DE SEMANA</div>';
+  } else if (yaLlego(key)) {
+    const pendientes = horario.actividades.length - data[key].actividades.length;
+    estadoElement.innerHTML = `<div class="estado-presente">✅ PRESENTE - ${pendientes} pendiente(s)</div>`;
+  } else {
+    const hora = String(horario.llegada.h).padStart(2, '0');
+    const min = String(horario.llegada.m).padStart(2, '0');
+    estadoElement.innerHTML = `<div class="estado-esperando">�� Llega a las ${hora}:${min}</div>`;
+  }
+  
+  // Tiempo
+  const tiempoElement = document.getElementById(persona === 1 ? 'tiempoFadiel' : 'tiempoCamila');
+  tiempoElement.textContent = 'Tiempo: ' + getTiempoRestante(key);
+  
+  // Actualizar barra de infracciones
+  const totalInfracciones = data[key].infracciones;
+  const porcentaje = Math.min((totalInfracciones / LIMITE_INFRACCIONES) * 100, 100);
+  const barraElement = document.getElementById('barra' + persona);
+  barraElement.style.width = porcentaje + '%';
+  barraElement.textContent = Math.round(porcentaje) + '%';
+  
+  if (porcentaje < 50) {
+    barraElement.style.background = '#2ecc40';
+  } else if (porcentaje < 80) {
+    barraElement.style.background = '#f39c12';
+  } else {
+    barraElement.style.background = '#e74c3c';
+  }
+  
+  // Stats
+  document.getElementById('infracTotal' + persona).textContent = data[key].infracciones;
+  document.getElementById('tiempoJuego' + persona).textContent = data[key].tiempoJuego + ' min';
+  document.getElementById('actCompletas' + persona).textContent = data[key].totalCompletadas;
+  
+  // Sin dispositivos
+  const sinTeleElement = document.getElementById('sinTelefono' + persona);
+  if (data[key].sinDispositivos) {
+    sinTeleElement.style.display = 'block';
+    document.getElementById('diasSinJuego' + persona).textContent = data[key].diasSinJuego;
+  } else {
+    sinTeleElement.style.display = 'none';
+  }
+  
+  // Castigo del día
+  const castigoElement = document.getElementById('castigo' + persona);
+  if (data[key].castigo) {
+    castigoElement.style.display = 'block';
+    document.getElementById('castigo' + persona + 'Texto').textContent = data[key].castigo;
+  } else {
+    castigoElement.style.display = 'none';
+  }
+  
+  // Límite alcanzado
+  if (alcanzoLimite(persona)) {
+    const alertaElement = document.getElementById('sinTelefono' + persona);
+    alertaElement.innerHTML = `
+      <div>📵 ¡LÍMITE ALCANZADO!</div>
+      <div>NO JUEGA ESTA SEMANA</div>
+    `;
+    alertaElement.style.display = 'block';
+  }
+  
+  // Historial
+  const ul = document.getElementById('list' + persona);
+  ul.innerHTML = '';
+  if (data[key].actividades.length === 0) {
+    const li = document.createElement('li');
+    li.textContent = 'Sin actividades registradas';
+    li.style.color = '#999';
+    ul.appendChild(li);
+  } else {
+    data[key].actividades.slice(-10).reverse().forEach(act => {
+      const li = document.createElement('li');
+      const emoji = act.respuesta === 'si' ? '✅' : act.respuesta === 'no' ? '❌' : '🍽️';
+      li.textContent = `${emoji} ${act.nombre} - ${act.respuesta.toUpperCase()} (${act.timestamp})`;
+      ul.appendChild(li);
+    });
+  }
+  
+  renderActividadesUI(persona);
+}
+
+// ====== FUNCIONES DE FINALIZACIÓN ======
+
+function finalizarDia() {
+  if (!esFinSemana()) {
+    // Determinar castigo si hay diferencia
+    if (data.person1.infraccionesHoy > data.person2.infraccionesHoy) {
+      data.person1.castigo = CASTIGOS[Math.floor(Math.random() * CASTIGOS.length)];
+      data.person2.castigo = "";
+    } else if (data.person2.infraccionesHoy > data.person1.infraccionesHoy) {
+      data.person2.castigo = CASTIGOS[Math.floor(Math.random() * CASTIGOS.length)];
+      data.person1.castigo = "";
+    } else {
+      data.person1.castigo = "";
+      data.person2.castigo = "";
+    }
+    
+    // Guardar en historial
+    data.person1.history.push({
+      fecha: new Date().toLocaleDateString(),
+      infracciones: data.person1.infraccionesHoy,
+      tiempoJuego: data.person1.tiempoJuego,
+      completadas: data.person1.totalCompletadas,
+      castigo: data.person1.castigo
+    });
+    
+    data.person2.history.push({
+      fecha: new Date().toLocaleDateString(),
+      infracciones: data.person2.infraccionesHoy,
+      tiempoJuego: data.person2.tiempoJuego,
+      completadas: data.person2.totalCompletadas,
+      castigo: data.person2.castigo
+    });
+  }
+  
+  let resultado = '';
+  if (data.person1.infraccionesHoy > data.person2.infraccionesHoy) {
+    resultado = `🚨 ${HORARIOS.person1.name} tuvo más infracciones hoy (${data.person1.infraccionesHoy}). Castigo: ${data.person1.castigo}`;
+  } else if (data.person2.infraccionesHoy > data.person1.infraccionesHoy) {
+    resultado = `🚨 ${HORARIOS.person2.name} tuvo más infracciones hoy (${data.person2.infraccionesHoy}). Castigo: ${data.person2.castigo}`;
+  } else {
+    resultado = "🎉 ¡Empate! Nadie recibe castigo hoy.";
+  }
+  
+  data.person1.infraccionesHoy = 0;
+  data.person2.infraccionesHoy = 0;
+  data.person1.actividades = [];
+  data.person2.actividades = [];
+  
+  guardarDatos();
+  actualizarPantalla(1);
+  actualizarPantalla(2);
+  
+  mostrarAlerta('📅 DÍA FINALIZADO', resultado);
+}
+
+function finalizarSemana() {
+  const p1 = data.person1;
+  const p2 = data.person2;
+  
+  let ganador = '';
+  let claseGanador = '';
+  
+  if (p1.infracciones > p2.infracciones) {
+    ganador = `❌ ${HORARIOS.person1.name} tuvo MÁS infracciones (${p1.infracciones})`;
+    claseGanador = 'perdedor';
+  } else if (p2.infracciones > p1.infracciones) {
+    ganador = `❌ ${HORARIOS.person2.name} tuvo MÁS infracciones (${p2.infracciones})`;
+    claseGanador = 'perdedor';
+  } else {
+    ganador = '🎉 Empate - ¡Ambos con el mismo desempeño!';
+    claseGanador = 'empate';
+  }
+  
+  const html = `
+    <h2 style="color:#2ecc40; text-shadow:0 0 10px rgba(46,204,64,0.5);">📊 RESUMEN SEMANAL COMPLETO</h2>
+    
+    <div style="display:flex; gap:30px; justify-content:center; flex-wrap:wrap; margin:30px 0;">
+      <div class="resumen-item" style="border-left-color:${p1.infracciones > p2.infracciones ? '#e74c3c' : '#2ecc40'};">
+        <div class="resumen-titulo">👤 ${HORARIOS.person1.name}</div>
+        <div class="resumen-stat">📍 <strong>Infracciones Totales:</strong> ${p1.infracciones}</div>
+        <div class="resumen-stat">🎮 <strong>Tiempo Juego:</strong> ${p1.tiempoJuego} minutos</div>
+        <div class="resumen-stat">📵 <strong>Días Sin Dispositivos:</strong> ${p1.diasSinJuego}</div>
+        <div class="resumen-stat">✅ <strong>Actividades Completadas (semana):</strong> ${p1.totalCompletadas}</div>
+        <div style="margin-top:15px; padding:15px; background:rgba(0,0,0,0.3); border-radius:8px;">
+          <strong>Historial esta semana:</strong>
+          <ul style="text-align:left; font-size:0.9rem; margin:10px 0;">
+            ${p1.history.map(h => `<li>${h.fecha}: ${h.infracciones} infracciones, ${h.completadas} completadas${h.castigo ? ` - Castigo: ${h.castigo}` : ''}</li>`).join('') || '<li style="color:#999;">Sin registro</li>'}
+          </ul>
+        </div>
+      </div>
+      
+      <div class="resumen-item" style="border-left-color:${p2.infracciones > p1.infracciones ? '#e74c3c' : '#2ecc40'};">
+        <div class="resumen-titulo">👤 ${HORARIOS.person2.name}</div>
+        <div class="resumen-stat">📍 <strong>Infracciones Totales:</strong> ${p2.infracciones}</div>
+        <div class="resumen-stat">🎮 <strong>Tiempo Juego:</strong> ${p2.tiempoJuego} minutos</div>
+        <div class="resumen-stat">📵 <strong>Días Sin Dispositivos:</strong> ${p2.diasSinJuego}</div>
+        <div class="resumen-stat">✅ <strong>Actividades Completadas (semana):</strong> ${p2.totalCompletadas}</div>
+        <div style="margin-top:15px; padding:15px; background:rgba(0,0,0,0.3); border-radius:8px;">
+          <strong>Historial esta semana:</strong>
+          <ul style="text-align:left; font-size:0.9rem; margin:10px 0;">
+            ${p2.history.map(h => `<li>${h.fecha}: ${h.infracciones} infracciones, ${h.completadas} completadas${h.castigo ? ` - Castigo: ${h.castigo}` : ''}</li>`).join('') || '<li style="color:#999;">Sin registro</li>'}
+          </ul>
+        </div>
+      </div>
+    </div>
+    
+    <div class="ganador-mensaje ${claseGanador}">${ganador}</div>
+    
+    <div style="margin-top:30px; padding:20px; background:rgba(0,0,0,0.3); border-radius:12px;">
+      ${p1.infracciones > p2.infracciones ? 
+        `<h3 style="color:#e74c3c;">🚫 CASTIGO: ${HORARIOS.person1.name} 📵 ${p1.diasSinJuego} DÍA(S) SIN PLAY/TELÉFONO</h3>` : 
+        p2.infracciones > p1.infracciones ? 
+        `<h3 style="color:#e74c3c;">🚫 CASTIGO: ${HORARIOS.person2.name} 📵 ${p2.diasSinJuego} DÍA(S) SIN PLAY/TELÉFONO</h3>` :
+        '<h3 style="color:#2ecc40;">🎉 ¡IGUALDAD! Ambos pueden disfrutar</h3>'}
+      
+      <button style="background:#27ae60; color:white; padding:16px 32px; border:none; border-radius:10px; cursor:pointer; margin:20px 10px 0; font-weight:bold; font-size:1.1rem;" onclick="resetSemana()">
+        🔄 Nueva Semana
+      </button>
+      <button style="background:#e74c3c; color:white; padding:16px 32px; border:none; border-radius:10px; cursor:pointer; margin:20px 10px 0; font-weight:bold; font-size:1.1rem;" onclick="cerrarResumen()">
+        ✖️ Cerrar
+      </button>
+    </div>
+  `;
+  
+  document.getElementById('resumenSemanal').innerHTML = html;
+  document.getElementById('resumenSemanal').classList.add('active');
+  
+  scrollToElement('resumenSemanal');
+}
+
+function resetSemana() {
+  data.person1 = {
+    infracciones: 0,
+    infraccionesHoy: 0,
+    tiempoJuego: 180,
+    sinDispositivos: false,
+    diasSinJuego: 0,
+    actividades: [],
+    history: [],
+    totalCompletadas: 0,
+    castigo: ""
+  };
+  
+  data.person2 = {
+    infracciones: 0,
+    infraccionesHoy: 0,
+    tiempoJuego: 180,
+    sinDispositivos: false,
+    diasSinJuego: 0,
+    actividades: [],
+    history: [],
+    totalCompletadas: 0,
+    castigo: ""
+  };
+  
+  cerrarResumen();
+  guardarDatos();
+  actualizarPantalla(1);
+  actualizarPantalla(2);
+  
+  mostrarAlerta('✅ NUEVA SEMANA', '🎯 Contadores reseteados\n📊 ¡A por una semana exitosa!');
+}
+
+function cerrarResumen() {
+  document.getElementById('resumenSemanal').classList.remove('active');
+}
+
+// ====== FUNCIONES DE UI ======
+
+function scrollToElement(id) {
+  const element = document.getElementById(id);
+  if (element) {
+    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+window.addEventListener('scroll', function() {
+  const scrollBtn = document.getElementById('scrollBtn');
+  if (window.pageYOffset > 300) {
+    scrollBtn.classList.add('show');
+  } else {
+    scrollBtn.classList.remove('show');
+  }
+});
+
+// ====== INICIALIZACIÓN ======
+
+window.addEventListener('load', function() {
+  actualizarHoraGlobal();
+  actualizarPantalla(1);
+  actualizarPantalla(2);
+  
+  setInterval(function() {
+    actualizarHoraGlobal();
+    actualizarPantalla(1);
+    actualizarPantalla(2);
+  }, 1000);
+});
+
+actualizarHoraGlobal();
+actualizarPantalla(1);
+actualizarPantalla(2);
+
+setInterval(function() {
+  actualizarHoraGlobal();
+  actualizarPantalla(1);
+  actualizarPantalla(2);
+}, 1000);
+</script>
+</body>
+</html>
